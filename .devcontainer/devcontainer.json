@@ -1,0 +1,25 @@
+{
+  // Reuses the compose service. Run ./scripts/setup_host.sh once first so
+  // .env has your UID/GID and the right GPU add-on (COMPOSE_FILE).
+  "name": "kinova-demo (ROS 2 Jazzy)",
+  "dockerComposeFile": ["../compose.yaml"],
+  "service": "ros",
+  "workspaceFolder": "/home/ros/ws",
+  "remoteUser": "ros",
+  "initializeCommand": "./scripts/setup_host.sh",
+  "shutdownAction": "none",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ranch-hand-robotics.rde-pack",
+        "ms-vscode.cpptools",
+        "ms-python.python",
+        "redhat.vscode-xml",
+        "redhat.vscode-yaml"
+      ],
+      "settings": {
+        "python.analysis.extraPaths": ["/opt/ros/jazzy/lib/python3.12/site-packages"]
+      }
+    }
+  }
+}

@@ -1,0 +1,22 @@
+# Source packages built into the image's underlay workspace (vcstool format).
+# Pin every entry to a commit so builds are reproducible on every machine.
+#
+# ros2_kortex: Kinova's ROS 2 driver, bringup and MoveIt configs. The driver
+# is not released as a Jazzy apt package, so it is built from the `jazzy`
+# branch. Bump the commit deliberately and rebuild to upgrade.
+repositories:
+  ros2_kortex:
+    type: git
+    url: https://github.com/Kinovarobotics/ros2_kortex.git
+    version: 462dab9aa4732d733be55e1846530dd920c7c7d3  # jazzy branch, 2026-12-08
+  # Robotiq gripper description/driver. ros2_kortex's xacros need a newer
+  # robotiq_description than the Jazzy apt release (mock_sensor_commands arg).
+  ros2_robotiq_gripper:
+    type: git
+    url: https://github.com/PickNikRobotics/ros2_robotiq_gripper.git
+    version: a5e1405098166dd9bd63fd24b3c03173fc1cb984  # main, 2026-12-08
+  # Serial library needed by robotiq_driver (not released for Jazzy)
+  serial:
+    type: git
+    url: https://github.com/tylerjw/serial.git
+    version: d8d160678aa0b31cdf467c052b954fa287cc6cdf  # ros2, 2026-12-08

@@ -1,0 +1,10 @@
+# Intel/AMD GPU acceleration through Mesa (/dev/dri).
+# Enabled automatically by scripts/setup_host.sh when /dev/dri exists.
+services:
+  ros:
+    devices:
+      - /dev/dri:/dev/dri
+    group_add:
+      # host GIDs that own /dev/dri/*; filled in by setup_host.sh
+      - ${VIDEO_GID:-44}
+      - ${RENDER_GID:-109}

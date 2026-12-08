@@ -1,0 +1,59 @@
+# Kinova demo ROS 2 environment.
+#
+#   ./scripts/run.sh sim        # recommended: fills in .env, picks GPU setup
+#   docker compose up -d && docker compose exec ros bash   # manual
+#
+# GPU add-ons are chosen by scripts/setup_host.sh, which writes COMPOSE_FILE
+# into .env so plain `docker compose` commands pick them up too.
+name: kinova-demo
+
+services:
+  ros:
+    image: ${IMAGE:-ghcr.io/ruhanshafi/kinova-demo:jazzy}
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      target: dev
+      args:
+        USER_UID: ${USER_UID:-1000}
+        USER_GID: ${USER_GID:-1000}
+    platform: linux/amd64        # Kortex API is x86_64-only
+    container_name: kinova-demo
+    hostname: kinova-demo
+
+    # ROS 2 discovery and the arm (192.168.1.10) both need the host network;
+    # shared memory transport needs the host IPC namespace.
+    network_mode: host
+    ipc: host
+
+    stdin_open: true
+    tty: true
+    command: sleep infinity      # long-lived; open shells with `exec`
+
+    environment:
+      ROS_DOMAIN_ID: ${ROS_DOMAIN_ID:-42}
+      ROBOT_IP: ${ROBOT_IP:-192.168.1.10}
+      ROBOT: ${ROBOT:-gen3_7dof}
+      # Display through X11. On Wayland desktops this goes via XWayland, so
+      # RViz behaves the same everywhere.
+      DISPLAY: ${DISPLAY:-:0}
+      QT_QPA_PLATFORM: xcb
+      QT_X11_NO_MITSHM: "1"
+      XDG_RUNTIME_DIR: /tmp/runtime-ros
+
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      # Live-edit our packages; build artifacts live in named volumes so they
+      # survive restarts and never clutter the repo.
+      - ./src:/home/ros/ws/src
+      - build:/home/ros/ws/build
+      - install:/home/ros/ws/install
+      - log:/home/ros/ws/log
+
+    # GPU access is added by compose.dri.yaml (Intel/AMD) or
+    # compose.nvidia.yaml. With neither, RViz uses software rendering.
+
+volumes:
+  build:
+  install:
+  log:
