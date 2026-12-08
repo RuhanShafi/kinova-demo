@@ -41,6 +41,19 @@ Settings live in `.env`, which is created on first run from `.env.example`:
 - `ROS_DOMAIN_ID`: give each showcase station a different number so arms on
   the same network never pick up each other's commands
 
+## Named poses (Gen3 lite)
+
+In RViz's MotionPlanning panel, choose a pose under **Planning > Goal State**, then click **Plan & Execute**. Use the **arm** planning group for the arm poses and the **gripper** group for the gripper poses.
+
+| Group | Pose | Joints 1-6 (rad) |
+|---|---|---|
+| arm | `home` | 0, -0.28, 1.309, 0, -1.047, 0 |
+| arm | `retract` | -0.0522, 0.3664, 2.53, -1.536, -0.6981, -1.5184 |
+| arm | `vertical` | all 0 (arm straight up) |
+| gripper | `opened` / `closed` | finger joint -0.09 / 0.96 |
+
+The poses are defined in `src/kinova_demo/config/gen3_lite.srdf`
+
 ## Connecting the real arm
 
 1. Power on the Gen3 lite and connect it to the laptop. The arm's factory
@@ -66,6 +79,9 @@ fault from Kinova's Web App (open `http://192.168.1.10` in a browser) and relaun
 - Pinned source dependencies are in `src/kinova.repos`. Change the commit
   there and rebuild to upgrade `ros2_kortex`.
 
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow, where things go,
+and the checklist to run before opening a pull request.
+
 ## Platform support
 
 | Host | Status |
@@ -85,8 +101,9 @@ compose.yaml             main service (host network, display, workspace mounts)
 compose.dri.yaml         Intel/AMD GPU add-on    } selected automatically by
 compose.nvidia.yaml      NVIDIA GPU add-on       } scripts/setup_host.sh
 scripts/                 setup_host.sh (one-time host checks), run.sh (launcher)
-src/kinova_demo/         our package: demo.launch.py (entry point) and
-                         gen3_lite.launch.py (Gen3 lite bringup, see below)
+src/kinova_demo/         our package: demo.launch.py (entry point),
+                         gen3_lite.launch.py (Gen3 lite bringup, see below),
+                         config/gen3_lite.srdf (MoveIt config + named poses)
 src/kinova.repos         pinned source dependencies
 ```
 
