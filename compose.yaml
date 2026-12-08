@@ -33,7 +33,7 @@ services:
     environment:
       ROS_DOMAIN_ID: ${ROS_DOMAIN_ID:-42}
       ROBOT_IP: ${ROBOT_IP:-192.168.1.10}
-      ROBOT: ${ROBOT:-gen3_7dof}
+      ROBOT: ${ROBOT:-gen3_lite}
       # Display through X11. On Wayland desktops this goes via XWayland, so
       # RViz behaves the same everywhere.
       DISPLAY: ${DISPLAY:-:0}

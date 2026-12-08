@@ -9,6 +9,8 @@
 
   <exec_depend>launch</exec_depend>
   <exec_depend>launch_ros</exec_depend>
+  <exec_depend>moveit_configs_utils</exec_depend>
+  <exec_depend>kortex_description</exec_depend>
   <exec_depend>kortex_bringup</exec_depend>
   <exec_depend>kinova_gen3_7dof_robotiq_2f_85_moveit_config</exec_depend>
   <exec_depend>kinova_gen3_6dof_robotiq_2f_85_moveit_config</exec_depend>

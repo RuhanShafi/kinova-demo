@@ -8,7 +8,8 @@ For use in UC ROBO Showcases
 A Docker environment with ROS 2 **Jazzy**, MoveIt 2, ros2_control and Kinova's
 [`ros2_kortex`](https://github.com/Kinovarobotics/ros2_kortex) driver. It runs
 the same way on any Linux machine, with or without a GPU, and works both in
-simulation and with a real Gen3 / Gen3 lite arm.
+simulation and with a real arm. It's set up for the **Kinova Gen3 lite**
+(6-DoF with its 2-finger gripper); the 6/7-DoF Gen3 also works via `robot:=`.
 
 ## Quickstart
 
@@ -28,27 +29,33 @@ RViz opens with the arm and MoveIt. Drag the interactive marker, then click
 |---|---|
 | `./scripts/run.sh sim` | Simulated arm with MoveIt + RViz |
 | `./scripts/run.sh real [IP]` | Real arm (default `ROBOT_IP` from `.env`) |
-| `./scripts/run.sh sim robot:=gen3_lite` | Pick a different arm model |
+| `./scripts/run.sh sim robot:=gen3_7dof` | Pick a different arm model |
 | `./scripts/run.sh shell` | Shell inside the container |
 | `./scripts/run.sh build` | Rebuild the image locally |
 | `./scripts/run.sh down` | Stop the container |
 
 Settings live in `.env`, which is created on first run from `.env.example`:
 
-- `ROBOT`: `gen3_7dof` (default), `gen3_6dof` or `gen3_lite`
+- `ROBOT`: `gen3_lite` (default), `gen3_7dof` or `gen3_6dof`
 - `ROBOT_IP`: arm address, Kinova default `192.168.1.10`
 - `ROS_DOMAIN_ID`: give each showcase station a different number so arms on
   the same network never pick up each other's commands
 
 ## Connecting the real arm
 
-1. Plug the arm into the laptop over Ethernet.
+1. Power on the Gen3 lite and connect it to the laptop. The arm's factory
+   address is `192.168.1.10` (see Kinova's Gen3 lite user guide for its
+   connection options).
 2. Give that network port a static address on the arm's subnet, for example
    `192.168.1.11/24` (in NetworkManager, or
    `sudo ip addr add 192.168.1.11/24 dev <iface>`).
 3. Check the link with `ping 192.168.1.10`, then run `./scripts/run.sh real`.
 
 The container uses the host network, so it reaches the arm directly.
+
+On the real arm the launch also starts `fault_controller`, which clears arm
+faults. If the arm stops responding after a collision or e-stop, clear the
+fault from Kinova's Web App (open `http://192.168.1.10` in a browser) and relaunch.
 
 ## Developing
 
@@ -78,6 +85,17 @@ compose.yaml             main service (host network, display, workspace mounts)
 compose.dri.yaml         Intel/AMD GPU add-on    } selected automatically by
 compose.nvidia.yaml      NVIDIA GPU add-on       } scripts/setup_host.sh
 scripts/                 setup_host.sh (one-time host checks), run.sh (launcher)
-src/kinova_demo/         our package: demo launch files
+src/kinova_demo/         our package: demo.launch.py (entry point) and
+                         gen3_lite.launch.py (Gen3 lite bringup, see below)
 src/kinova.repos         pinned source dependencies
 ```
+
+## Why `gen3_lite.launch.py` exists
+
+Kinova's Gen3 lite MoveIt config adds a second, always-simulated
+`FakeSystem` hardware block to the robot model, on top of the block that talks
+to the real arm. Every joint then belongs to two hardware components; it only
+works because the fake one loads last and fails. `gen3_lite.launch.py` is
+Kinova's launch file with one change: it builds the robot model straight from
+`kortex_description`, so each joint has exactly one owner, in sim and on the
+real arm.
